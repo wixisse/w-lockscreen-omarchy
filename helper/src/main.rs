@@ -103,6 +103,16 @@ fn cmd_blank() {
     let _ = Command::new("omarchy-brightness-display").arg("off").status();
 }
 
+fn cmd_stranded_check() {
+    let ppid = std::os::unix::process::parent_id().to_string();
+    let code = Command::new("omarchy-hyprland-session-lock-stranded")
+        .arg(&ppid)
+        .status()
+        .map(|s| s.code().unwrap_or(1))
+        .unwrap_or(1);
+    exit(code);
+}
+
 fn main() {
     let mut args = env::args().skip(1);
     match args.next().as_deref() {
@@ -117,8 +127,9 @@ fn main() {
         Some("face-reset") => cmd_face_reset(),
         Some("wake") => cmd_wake(),
         Some("blank") => cmd_blank(),
+        Some("stranded-check") => cmd_stranded_check(),
         _ => {
-            eprintln!("Usage: w-lockscreen-helper <probe-auth|readlink <path>|face-reset|wake|blank>");
+            eprintln!("Usage: w-lockscreen-helper <probe-auth|readlink <path>|face-reset|wake|blank|stranded-check>");
             exit(2);
         }
     }

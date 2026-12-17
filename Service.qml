@@ -1139,8 +1139,7 @@ Item {
 
   Process {
     id: strandedLockCheckProc
-    // $PPID is this shell: a crash re-execs in place, so its pid is the one to skip.
-    command: ["bash", "-c", "omarchy-hyprland-session-lock-stranded \"$PPID\""]
+    command: [root.helperBin, "stranded-check"]
     onExited: function(exitCode) {
       // No output to read the lock off yet.
       if (exitCode === 2) return
