@@ -732,8 +732,8 @@ Item {
     property: "unlockCoverOpacity"
     from: 1
     to: 0
-    duration: Style.duration(280)
-    easing.type: Easing.InOutCubic
+    duration: Style.duration(240)
+    easing.type: Easing.OutQuart
     onFinished: root.clearUnlockCover()
   }
 
@@ -796,7 +796,7 @@ Item {
         faceAvailable: root.unlockSnapshotFaceAvailable
         inputEnabled: false
         loadBackground: true
-        animateBackground: false
+        animateBackground: root.unlockPending
         skipIntro: true
         initialStartTimeMs: root.lockStartedAtMs
         exiting: !root.unlockPending
