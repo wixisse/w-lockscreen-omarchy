@@ -131,6 +131,7 @@ Item {
     id: backdrop
     anchors.fill: parent
     opacity: root.coverOpacity
+    scale: 1 + (1 - root.coverOpacity) * 0.03
 
     readonly property real heroWordmarkHeight: pixelField.computedWordmarkHeight
     readonly property real heroWordmarkGap: Math.round(pixelField.computedCellSize * 4.2)

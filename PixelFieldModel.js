@@ -168,7 +168,9 @@ function resolvePalette(themeName, bgColor, accentColor, fgColor, errorColor) {
   var bg, dim, mid, lit, hover, crest;
 
   if (preset) {
-    bg = parseHexRgb(preset.bg);
+    var presetBg = parseHexRgb(preset.bg);
+    var presetLum = (presetBg[0] * 299 + presetBg[1] * 587 + presetBg[2] * 114) / 255000;
+    bg = presetLum > 0.5 ? [255, 255, 255] : [0, 0, 0];
     dim = parseHexRgb(preset.dim);
     mid = parseHexRgb(preset.mid);
     lit = parseHexRgb(preset.lit);
@@ -179,8 +181,7 @@ function resolvePalette(themeName, bgColor, accentColor, fgColor, errorColor) {
     lit = colorObjToRgb(accentColor);
     var fg = colorObjToRgb(fgColor);
     var bgLum = (baseBg[0] * 299 + baseBg[1] * 587 + baseBg[2] * 114) / 255000;
-    var deepTarget = bgLum > 0.5 ? [215, 215, 215] : [6, 6, 10];
-    bg = mixRgb(baseBg, deepTarget, 0.35);
+    bg = bgLum > 0.5 ? [255, 255, 255] : [0, 0, 0];
     var crestTarget = bgLum > 0.5 ? [24, 24, 30] : [255, 255, 255];
     var crestBase = mixRgb(lit, fg, 0.35);
     dim = mixRgb(bg, lit, 0.28);

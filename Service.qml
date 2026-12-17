@@ -732,8 +732,8 @@ Item {
     property: "unlockCoverOpacity"
     from: 1
     to: 0
-    duration: Style.duration(380)
-    easing.type: Easing.OutCubic
+    duration: Style.duration(240)
+    easing.type: Easing.OutQuart
     onFinished: root.clearUnlockCover()
   }
 
@@ -997,17 +997,24 @@ Item {
 
   // After the password unlocks, earlier rejected scans no longer count
   // (webcam strikes otherwise stay until then).
+  readonly property string helperBin: Qt.resolvedUrl("bin/w-lockscreen-helper").toString().replace("file://", "")
+
   Process {
     id: faceResetProc
-    command: ["bash", "-c", "[[ -x /usr/bin/omafaze ]] && /usr/bin/omafaze reset"]
+    command: [root.helperBin, "face-reset"]
   }
 
   Process {
     id: faceCheckProc
-    command: ["bash", "-c", "[[ -f /etc/pam.d/omafaze-lock ]] && [[ -x /usr/bin/omafaze ]] && /usr/bin/omafaze ready lock && echo yes || echo no"]
+    command: [root.helperBin, "probe-auth"]
     stdout: StdioCollector { id: faceCheckStdout; waitForEnd: true }
     onExited: {
-      root.faceConfigured = String(faceCheckStdout.text || "").trim() === "yes"
+      try {
+        var res = JSON.parse(String(faceCheckStdout.text || "{}"))
+        root.faceConfigured = !!res.face
+      } catch (e) {
+        root.faceConfigured = false
+      }
       if (!root.faceConfigured && facePam.active) facePam.abort()
     }
   }
@@ -1071,7 +1078,7 @@ Item {
 
   Process {
     id: readlinkProc
-    command: ["bash", "-c", "path=$(readlink -f -- \"$1\") && printf '%s\\n%s\\n' \"$path\" \"$(stat -Lc %Y:%s -- \"$path\" 2>/dev/null)\"", "_", root.currentBackgroundLink]
+    command: [root.helperBin, "readlink", root.currentBackgroundLink]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
@@ -1109,9 +1116,16 @@ Item {
   // Keep fprintd errors distinguishable from an explicit empty enrollment.
   Process {
     id: fingerprintCheckProc
-    command: ["bash", "-c", "if [[ -f /etc/pam.d/omarchy-lock-fingerprint ]] && command -v fprintd-list >/dev/null 2>&1; then LC_ALL=C fprintd-list \"$USER\" 2>&1; else echo no; fi"]
+    command: [root.helperBin, "probe-auth"]
     stdout: StdioCollector { id: fingerprintCheckStdout; waitForEnd: true }
-    onExited: root.applyFingerprintProbe(fingerprintCheckStdout.text)
+    onExited: {
+      try {
+        var res = JSON.parse(String(fingerprintCheckStdout.text || "{}"))
+        root.applyFingerprintProbe(res.fingerprint || "no")
+      } catch (e) {
+        root.applyFingerprintProbe("no")
+      }
+    }
   }
 
   // Retries a probe that could not reach fprintd, paced like the attempt
@@ -1141,12 +1155,12 @@ Item {
 
   Process {
     id: wakeProcess
-    command: ["bash", "-c", "omarchy-system-wake"]
+    command: [root.helperBin, "wake"]
   }
 
   Process {
     id: blankProcess
-    command: ["bash", "-c", "omarchy-brightness-keyboard off; omarchy-brightness-display off"]
+    command: [root.helperBin, "blank"]
   }
 
   Timer {

@@ -5,12 +5,18 @@ SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_ID="w-lockscreen-omarchy"
 DEST_DIR="$HOME/.config/omarchy/plugins/$PLUGIN_ID"
 
+if [[ -f "$SRC_DIR/helper/Cargo.toml" ]] && command -v cargo >/dev/null 2>&1; then
+  cargo build --release --manifest-path "$SRC_DIR/helper/Cargo.toml"
+  mkdir -p "$SRC_DIR/bin"
+  cp "$SRC_DIR/helper/target/release/w-lockscreen-helper" "$SRC_DIR/bin/w-lockscreen-helper"
+fi
+
 mkdir -p "$DEST_DIR"
 find "$DEST_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 
 for f in "$SRC_DIR"/*; do
   base="$(basename "$f")"
-  [[ "$base" == "install.sh" || "$base" == "assets" || "$base" == "preview.png" ]] && continue
+  [[ "$base" == "install.sh" || "$base" == "assets" || "$base" == "preview.png" || "$base" == "helper" ]] && continue
   cp -a "$f" "$DEST_DIR/$base"
 done
 
