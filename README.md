@@ -19,8 +19,9 @@ vibe      = "https://omarchy.org/ HeroPixelField + etched OMARCHY wordmark"
 runtime   = "Omarchy 4.5 / 4.6+ (Quickshell inside omarchy-shell, Qt 6.12)"
 layout    = "Dead-center OMARCHY (50% X, 50% Y) + Omafaze + Password stacked below"
 diet      = "1px-per-cell Canvas + run-length fillRect (< 100 KB VRAM, 0% CPU when blanked)"
+helper    = "Rust CLI (helper/src/main.rs -> bin/w-lockscreen-helper) for auth/system probes"
 auth      = ["Password PAM", "Fingerprint (fprintd)", "Omafaze IR Face + Polkit (optional)"]
-themes    = "All 22 Omarchy stock palettes + live custom-theme fallback"
+themes    = "Pure black/white bg (dark/light) + 22 Omarchy stock palettes + live fallback"
 ```
 
 ---
